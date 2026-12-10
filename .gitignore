@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# YOLO model weights, local cache & backups
+*.pt
+*.onnx
+*.engine
+.ultralytics/
+.backups/
+backend/weights/
+backend/models/*.pt
+
+# Custom training runs & user datasets (keep .gitkeep & data.yaml)
+custom_training/runs/
+custom_training/dataset/images/*/*.jpg
+custom_training/dataset/images/*/*.jpeg
+custom_training/dataset/images/*/*.png
+custom_training/dataset/images/*/*.webp
+custom_training/dataset/labels/*/*.txt
+
+# Temporary evaluation downloads, test outputs & logs
+test_outputs/
+*.log
+
+# Node / Vite frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

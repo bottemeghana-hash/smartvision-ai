@@ -1,0 +1,61 @@
+{
+  "categories": {
+    "People": [
+      "person"
+    ],
+    "Stationery": [
+      "pen",
+      "pencil",
+      "eraser",
+      "ruler",
+      "marker",
+      "notebook",
+      "scissors",
+      "calculator"
+    ],
+    "Electronics": [
+      "phone",
+      "laptop",
+      "keyboard",
+      "mouse",
+      "monitor",
+      "remote control",
+      "headphones",
+      "charger"
+    ],
+    "Household": [
+      "bottle",
+      "cup",
+      "glass",
+      "book",
+      "chair",
+      "table",
+      "keys",
+      "wallet",
+      "backpack",
+      "clock",
+      "umbrella"
+    ],
+    "Personal items": [
+      "shoes",
+      "watch",
+      "glasses",
+      "comb",
+      "toothbrush"
+    ],
+    "Food & Kitchen": [
+      "apple",
+      "banana",
+      "orange",
+      "bread",
+      "spoon",
+      "fork",
+      "plate"
+    ],
+    "Other": [
+      "ball",
+      "toy",
+      "plant"
+    ]
+  }
+}
