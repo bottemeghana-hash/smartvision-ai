@@ -194,7 +194,7 @@ export default function Dashboard() {
       try {
         const result = await detectUploadedImage(file, {
           confidence,
-          imgsz,
+          imgsz: Math.max(imgsz, 640),
         });
         setHasRunDetection(true);
         setDetections(result.detections || []);
