@@ -41,6 +41,8 @@ export default function CameraStage({
   onImgszChange,
   targetFps,
   onTargetFpsChange,
+  deskMode = true,
+  onDeskModeChange,
   captureResolution,
   onResolutionChange,
   onStartDetection,
@@ -60,6 +62,7 @@ export default function CameraStage({
   explanationResult,
   explanationError,
   onExplainImage,
+  onExplainSnapshot,
 }) {
   const videoRef = useRef(null);
   const overlayCanvasRef = useRef(null);
@@ -69,6 +72,7 @@ export default function CameraStage({
   const confidenceRef = useRef(confidence);
   const imgszRef = useRef(imgsz);
   const targetFpsRef = useRef(targetFps);
+  const deskModeRef = useRef(deskMode);
   const callbacksRef = useRef({
     onFrameResult,
     onCameraError,
@@ -92,6 +96,10 @@ export default function CameraStage({
   useEffect(() => {
     targetFpsRef.current = targetFps;
   }, [targetFps]);
+
+  useEffect(() => {
+    deskModeRef.current = deskMode;
+  }, [deskMode]);
 
   useEffect(() => {
     callbacksRef.current = {
@@ -224,6 +232,7 @@ export default function CameraStage({
           confidence: confidenceRef.current,
           imgsz: imgszRef.current,
           recordHistory: intervalDue,
+          deskMode: deskModeRef.current,
         });
 
         if (!loopActiveRef.current) return;
@@ -387,6 +396,20 @@ export default function CameraStage({
             onChange={(e) => onConfidenceChange(Number(e.target.value))}
           />
           <span className="mono-chip">{Math.round(confidence * 100)}%</span>
+
+          {mode === "webcam" && typeof onDeskModeChange === "function" && (
+            <label
+              className="desk-toggle"
+              title="Desk Filter hides out-of-context COCO labels like refrigerator, toothbrush, vehicles, and wildlife during live webcam use"
+            >
+              <input
+                type="checkbox"
+                checked={deskMode}
+                onChange={(e) => onDeskModeChange(e.target.checked)}
+              />
+              <span>Desk Filter</span>
+            </label>
+          )}
         </div>
       </div>
 
@@ -440,6 +463,38 @@ export default function CameraStage({
             </button>
           )}
         </div>
+
+        {mode === "webcam" && isDetecting && typeof onExplainSnapshot === "function" && (
+          <button
+            type="button"
+            className="btn btn-ai"
+            onClick={async () => {
+              const video = videoRef.current;
+              if (!video || !video.videoWidth || !video.videoHeight) return;
+              const snapCanvas = document.createElement("canvas");
+              const ratio = Math.min(1, 960 / video.videoWidth);
+              snapCanvas.width = Math.round(video.videoWidth * ratio);
+              snapCanvas.height = Math.round(video.videoHeight * ratio);
+              const sCtx = snapCanvas.getContext("2d");
+              sCtx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
+              const snapBlob = await new Promise((resolve) =>
+                snapCanvas.toBlob(resolve, "image/jpeg", 0.9)
+              );
+              if (snapBlob) {
+                onExplainSnapshot(snapBlob);
+              }
+            }}
+            disabled={isExplaining}
+            title={
+              geminiConfigured
+                ? "Capture one crisp snapshot and ask Gemini to accurately identify pens, combs, glasses, etc."
+                : "Requires GEMINI_API_KEY in backend/.env"
+            }
+          >
+            <Sparkles size={15} />
+            <span>{isExplaining ? "Identifying..." : "Identify Snapshot (Gemini)"}</span>
+          </button>
+        )}
 
         {mode === "image" && uploadedPreviewUrl && (
           <button
@@ -512,12 +567,16 @@ export default function CameraStage({
         )}
       </div>
 
-      {mode === "image" && (explanationResult || explanationError) && (
+      {(explanationResult || explanationError) && (
         <div className="gemini-box">
           <div className="gemini-header">
             <span className="panel-title">
               <Sparkles size={16} color="#c084fc" />
-              <span>AI Image Explanation (Gemini)</span>
+              <span>
+                {mode === "webcam"
+                  ? "Live Snapshot Identification (Gemini)"
+                  : "AI Image Explanation (Gemini)"}
+              </span>
             </span>
             {explanationResult?.model && (
               <span className="mono-chip">{explanationResult.model}</span>

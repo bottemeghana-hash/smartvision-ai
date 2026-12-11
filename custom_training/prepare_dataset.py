@@ -16,7 +16,7 @@ from pathlib import Path
 import random
 import shutil
 
-CLASS_NAMES = ["pen", "pencil", "keys", "calculator"]
+CLASS_NAMES = ["pen", "pencil", "keys", "calculator", "comb", "glasses"]
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 DEFAULT_DATASET_DIR = Path(__file__).resolve().parent / "dataset"
 
@@ -54,10 +54,10 @@ def validate_label_file(label_path: Path, num_classes: int = len(CLASS_NAMES)) -
 
 
 def write_data_yaml(dataset_dir: Path) -> Path:
-    """Create or update dataset/data.yaml for the 4 custom classes."""
+    """Create or update dataset/data.yaml for the 6 custom classes."""
     yaml_path = dataset_dir / "data.yaml"
     lines = [
-        "# SmartVision AI Custom 4-Class YOLO Dataset Configuration",
+        "# SmartVision AI Custom 6-Class YOLO Dataset Configuration",
         "path: .",
         "train: images/train",
         "val: images/val",

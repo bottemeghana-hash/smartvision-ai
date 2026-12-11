@@ -176,8 +176,9 @@ def _run_detection_from_upload(
     include_annotated: bool,
     source: str,
     record_history: bool,
+    desk_mode: bool = False,
 ) -> dict:
-    """Shared handler for decoding an uploaded image/frame and running YOLO-World."""
+    """Shared handler for decoding an uploaded image/frame and running YOLO."""
     detector = get_detector()
     if not detector.is_loaded:
         raise HTTPException(
@@ -197,6 +198,7 @@ def _run_detection_from_upload(
             source=source,
             filename=file.filename,
             record_history=record_history,
+            desk_mode=desk_mode,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -324,6 +326,10 @@ def detect_realtime_frame(
         default=False,
         description="Set true to append this detection frame to history.",
     ),
+    desk_mode: bool = Query(
+        default=True,
+        description="Suppress non-desk COCO classes (e.g. refrigerator, toothbrush, vehicles) for indoor webcam views.",
+    ),
 ) -> dict:
     """Detect objects in a live webcam frame with low latency."""
     return _run_detection_from_upload(
@@ -333,6 +339,7 @@ def detect_realtime_frame(
         include_annotated=include_annotated,
         source="webcam",
         record_history=record_history,
+        desk_mode=desk_mode,
     )
 
 
@@ -351,6 +358,10 @@ def detect_uploaded_image(
         le=1280,
         description="Optional inference image size (e.g. 320, 480, 640).",
     ),
+    desk_mode: bool = Query(
+        default=False,
+        description="Suppress non-desk COCO classes when analyzing indoor desk photos.",
+    ),
 ) -> dict:
     """Detect objects in an uploaded image, return annotated JPEG, and record history."""
     return _run_detection_from_upload(
@@ -360,6 +371,7 @@ def detect_uploaded_image(
         include_annotated=True,
         source="image_upload",
         record_history=True,
+        desk_mode=desk_mode,
     )
 
 

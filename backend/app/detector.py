@@ -38,7 +38,7 @@ MAX_HISTORY_ITEMS = 100
 DEDUP_IOU_THRESHOLD = 0.65
 HYBRID_CONFLICT_IOU = 0.55
 
-# Labels where YOLO-World frequently collides with our 4 specialized classes
+# Labels where general YOLO models frequently collide with our 6 specialized classes
 GENERAL_AMBIGUOUS_LABELS = frozenset(
     {
         "scissors",
@@ -48,8 +48,50 @@ GENERAL_AMBIGUOUS_LABELS = frozenset(
         "pencil",
         "keys",
         "calculator",
+        "comb",
+        "glasses",
         "phone",
         "toothbrush",
+    }
+)
+
+# Large appliances, vehicles, wildlife, and bathroom items that frequently cause
+# false positives (e.g. comb -> refrigerator/toothbrush) on a desk webcam view
+NON_DESK_COCO_LABELS = frozenset(
+    {
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "bird",
+        "cat",
+        "dog",
+        "horse",
+        "sheep",
+        "cow",
+        "elephant",
+        "bear",
+        "zebra",
+        "giraffe",
+        "skis",
+        "snowboard",
+        "surfboard",
+        "skateboard",
+        "kite",
+        "microwave",
+        "oven",
+        "toaster",
+        "sink",
+        "refrigerator",
+        "toilet",
+        "toothbrush",
+        "hair drier",
     }
 )
 
@@ -244,7 +286,7 @@ class ObjectDetector:
                     self.load_error = str(exc)
                     raise
 
-            # Load optional custom 4-class weights only when enabled and present on disk
+            # Load optional custom 6-class weights only when enabled and present on disk
             custom_path = Path(self.custom_model_path)
             if self.enable_custom_model and custom_path.is_file() and not self.custom_loaded:
                 try:
@@ -430,6 +472,7 @@ class ObjectDetector:
         conf_threshold: float,
         width: int,
         height: int,
+        blocked_labels: frozenset[str] = frozenset(),
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Parse Ultralytics prediction boxes into accepted and raw debug lists."""
         accepted_list: list[dict[str, Any]] = []
@@ -454,7 +497,7 @@ class ObjectDetector:
             cls_id = int(cls_raw)
             label = class_names.get(cls_id, f"class_{cls_id}")
             x1, y1, x2, y2 = (float(c) for c in coords)
-            accepted = score >= conf_threshold
+            accepted = (score >= conf_threshold) and (label not in blocked_labels)
 
             payload = {
                 "id": raw_idx,
@@ -486,6 +529,7 @@ class ObjectDetector:
         source: str = "webcam",
         filename: str | None = None,
         record_history: bool = False,
+        desk_mode: bool = False,
     ) -> dict[str, Any]:
         """Run hybrid YOLO-World + custom YOLO inference and return merged results."""
         if not self.is_loaded or self.model is None:
@@ -528,6 +572,11 @@ class ObjectDetector:
         inference_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
         estimated_fps = round(1000.0 / inference_ms, 2) if inference_ms > 0 else 0.0
 
+        general_blocked = (
+            NON_DESK_COCO_LABELS
+            if (desk_mode and not self.is_open_vocabulary)
+            else frozenset()
+        )
         general_accepted, general_debug = self._extract_predictions(
             general_results,
             class_names=self.class_names,
@@ -535,6 +584,7 @@ class ObjectDetector:
             conf_threshold=conf,
             width=width,
             height=height,
+            blocked_labels=general_blocked,
         )
         custom_accepted, custom_debug = self._extract_predictions(
             custom_results,

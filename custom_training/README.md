@@ -1,8 +1,8 @@
-# Custom 4-Class YOLO Training (`pen`, `pencil`, `keys`, `calculator`)
+# Custom 6-Class YOLO Training (`pen`, `pencil`, `keys`, `calculator`, `comb`, `glasses`)
 
 SmartVision AI uses a **Hybrid Detection Architecture**:
-- **General Model (`yolov8s-worldv2.pt`):** Detects everyday objects via open-vocabulary text prompts.
-- **Custom Model (`backend/models/best.pt`):** Dedicated 4-class YOLO detector trained specifically for `pen`, `pencil`, `keys`, and `calculator`.
+- **General Model (`yolov8n.pt` / `yolov8s-worldv2.pt`):** Detects everyday objects out of the box.
+- **Custom Model (`backend/models/best.pt`):** Dedicated 6-class YOLO detector trained specifically for `pen`, `pencil`, `keys`, `calculator`, `comb`, and `glasses`.
 
 ## 1. Dataset Structure
 
@@ -24,6 +24,8 @@ Each `.txt` label file must use YOLO format (`class_id x_center y_center width h
 - `1`: `pencil`
 - `2`: `keys`
 - `3`: `calculator`
+- `4`: `comb`
+- `5`: `glasses`
 
 ## 2. Prepare & Validate Dataset
 

@@ -1,4 +1,4 @@
-"""Train a custom 4-class YOLO model (pen, pencil, keys, calculator) for SmartVision AI.
+"""Train a custom 6-class YOLO model (pen, pencil, keys, calculator, comb, glasses) for SmartVision AI.
 
 Works both locally and on Google Colab GPU. Example:
     python train_custom_yolo.py --model yolov8n.pt --imgsz 640 --epochs 60 --batch 16

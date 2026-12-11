@@ -45,9 +45,10 @@ def explain_image_with_gemini(
         "Analyze this image clearly and concisely for the user.\n"
         f"YOLO object detector found {det_count} object(s): {counts_text}.\n"
         "Provide:\n"
-        "1. A 2-3 sentence plain-English description of the scene.\n"
-        "2. Key relationships or context involving the detected objects.\n"
-        "3. Any notable details or safety/practical observations if relevant."
+        "1. Direct identification of the main foreground object(s) clearly by name "
+        "(especially everyday items like pen, pencil, comb, glasses/spectacles, keys, phone, or calculator).\n"
+        "2. A concise 1-2 sentence plain-English summary of the scene and key context.\n"
+        "3. Correct or clarify if YOLO missed an item or misclassified something."
     )
 
     client = genai.Client(api_key=api_key)

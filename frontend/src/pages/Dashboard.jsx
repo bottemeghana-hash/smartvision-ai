@@ -38,6 +38,7 @@ export default function Dashboard() {
   const [confidence, setConfidence] = useState(0.4);
   const [imgsz, setImgsz] = useState(416);
   const [targetFps, setTargetFps] = useState(8);
+  const [deskMode, setDeskMode] = useState(true);
   const [captureResolution, setCaptureResolution] = useState("");
 
   const [detections, setDetections] = useState([]);
@@ -232,6 +233,29 @@ export default function Dashboard() {
     }
   }, [counts, uploadedFile]);
 
+  const handleExplainSnapshot = useCallback(
+    async (snapshotBlob) => {
+      if (!snapshotBlob) return;
+      setIsExplaining(true);
+      setExplanationError("");
+      try {
+        const snapshotFile = new File([snapshotBlob], "webcam-snapshot.jpg", {
+          type: "image/jpeg",
+        });
+        const data = await explainUploadedImage(snapshotFile, counts);
+        setExplanationResult(data);
+      } catch (err) {
+        setExplanationResult(null);
+        setExplanationError(
+          err.message || "Unable to identify webcam snapshot with Gemini."
+        );
+      } finally {
+        setIsExplaining(false);
+      }
+    },
+    [counts]
+  );
+
   const handleClearHistory = useCallback(async () => {
     setIsClearingHistory(true);
     try {
@@ -276,6 +300,8 @@ export default function Dashboard() {
           onImgszChange={setImgsz}
           targetFps={targetFps}
           onTargetFpsChange={setTargetFps}
+          deskMode={deskMode}
+          onDeskModeChange={setDeskMode}
           captureResolution={captureResolution}
           onResolutionChange={handleResolutionChange}
           onStartDetection={handleStartDetection}
@@ -295,6 +321,7 @@ export default function Dashboard() {
           explanationResult={explanationResult}
           explanationError={explanationError}
           onExplainImage={handleExplainImage}
+          onExplainSnapshot={handleExplainSnapshot}
         />
 
         <div className="side-stack">

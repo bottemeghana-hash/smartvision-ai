@@ -45,7 +45,7 @@ export async function updateActiveClasses(classes) {
 
 export async function detectWebcamFrame(
   blob,
-  { confidence = 0.4, imgsz = 416, recordHistory = false } = {}
+  { confidence = 0.4, imgsz = 416, recordHistory = false, deskMode = true } = {}
 ) {
   const formData = new FormData();
   formData.append("file", blob, "frame.jpg");
@@ -55,6 +55,7 @@ export async function detectWebcamFrame(
     imgsz: String(imgsz),
     include_annotated: "false",
     record_history: String(recordHistory),
+    desk_mode: String(deskMode),
   });
 
   const response = await fetch(`${API_BASE_URL}/detect?${params.toString()}`, {

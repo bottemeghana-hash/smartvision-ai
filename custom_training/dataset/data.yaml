@@ -1,12 +1,14 @@
-# SmartVision AI Custom 4-Class YOLO Dataset Configuration
+# SmartVision AI Custom 6-Class YOLO Dataset Configuration
 path: .
 train: images/train
 val: images/val
 test: images/test
 
-nc: 4
+nc: 6
 names:
   0: pen
   1: pencil
   2: keys
   3: calculator
+  4: comb
+  5: glasses
