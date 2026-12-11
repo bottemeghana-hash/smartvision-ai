@@ -161,6 +161,10 @@ export default function Dashboard() {
     setExplanationError("");
   }, []);
 
+  const handleResolutionChange = useCallback((res) => {
+    setCaptureResolution((prev) => (prev === res ? prev : res));
+  }, []);
+
   const handleFrameResult = useCallback(
     (result, computedFps, recordedToHistory) => {
       setHasRunDetection(true);
@@ -273,9 +277,7 @@ export default function Dashboard() {
           targetFps={targetFps}
           onTargetFpsChange={setTargetFps}
           captureResolution={captureResolution}
-          onResolutionChange={(res) =>
-            setCaptureResolution((prev) => (prev === res ? prev : res))
-          }
+          onResolutionChange={handleResolutionChange}
           onStartDetection={handleStartDetection}
           onStopDetection={handleStopDetection}
           onImageSelected={handleImageSelected}

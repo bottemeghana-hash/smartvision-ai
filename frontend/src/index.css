@@ -448,6 +448,21 @@ input {
   letter-spacing: 0.04em;
 }
 
+.no-detection-pill {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(6, 9, 19, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .alert-banner {
   margin: 14px 20px 0;
   padding: 12px 14px;

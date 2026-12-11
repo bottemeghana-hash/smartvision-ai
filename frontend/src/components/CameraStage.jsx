@@ -69,6 +69,13 @@ export default function CameraStage({
   const confidenceRef = useRef(confidence);
   const imgszRef = useRef(imgsz);
   const targetFpsRef = useRef(targetFps);
+  const callbacksRef = useRef({
+    onFrameResult,
+    onCameraError,
+    onResolutionChange,
+    onStopDetection,
+    detectFrameFn,
+  });
   const fileInputRef = useRef(null);
   const lastHistoryPushRef = useRef(0);
   const lastFrameTimeRef = useRef(0);
@@ -85,6 +92,16 @@ export default function CameraStage({
   useEffect(() => {
     targetFpsRef.current = targetFps;
   }, [targetFps]);
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onFrameResult,
+      onCameraError,
+      onResolutionChange,
+      onStopDetection,
+      detectFrameFn,
+    };
+  }, [onFrameResult, onCameraError, onResolutionChange, onStopDetection, detectFrameFn]);
 
   const clearOverlayCanvas = useCallback(() => {
     const canvas = overlayCanvasRef.current;
@@ -191,7 +208,7 @@ export default function CameraStage({
       const ratio = Math.min(1, maxCaptureWidth / video.videoWidth);
       captureCanvas.width = Math.round(video.videoWidth * ratio);
       captureCanvas.height = Math.round(video.videoHeight * ratio);
-      onResolutionChange(`${captureCanvas.width}×${captureCanvas.height}`);
+      callbacksRef.current.onResolutionChange(`${captureCanvas.width}×${captureCanvas.height}`);
 
       const ctx = captureCanvas.getContext("2d");
       ctx.drawImage(video, 0, 0, captureCanvas.width, captureCanvas.height);
@@ -203,7 +220,7 @@ export default function CameraStage({
       if (blob && loopActiveRef.current) {
         const now = Date.now();
         const intervalDue = now - lastHistoryPushRef.current > 5000;
-        const result = await detectFrameFn(blob, {
+        const result = await callbacksRef.current.detectFrameFn(blob, {
           confidence: confidenceRef.current,
           imgsz: imgszRef.current,
           recordHistory: intervalDue,
@@ -223,11 +240,13 @@ export default function CameraStage({
         const computedFps = elapsedMs > 0 ? Math.min(30, 1000 / elapsedMs) : 0;
 
         drawBoxesOnOverlay(result.detections);
-        onFrameResult(result, computedFps, intervalDue);
+        callbacksRef.current.onFrameResult(result, computedFps, intervalDue);
       }
     } catch (err) {
       if (loopActiveRef.current) {
-        onCameraError(err.message || "Error sending webcam frame to backend.");
+        callbacksRef.current.onCameraError(
+          err.message || "Error sending webcam frame to backend."
+        );
       }
     }
 
@@ -237,7 +256,7 @@ export default function CameraStage({
       const delayMs = Math.max(25, targetIntervalMs - spentMs);
       timerIdRef.current = setTimeout(runDetectionLoop, delayMs);
     }
-  }, [detectFrameFn, drawBoxesOnOverlay, onCameraError, onFrameResult, onResolutionChange]);
+  }, [drawBoxesOnOverlay]);
 
   useEffect(() => {
     let cancelled = false;
@@ -249,10 +268,10 @@ export default function CameraStage({
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        onCameraError(
+        callbacksRef.current.onCameraError(
           "Your browser does not support webcam access here. Use localhost/HTTPS or Upload Image."
         );
-        onStopDetection();
+        callbacksRef.current.onStopDetection();
         return;
       }
 
@@ -276,7 +295,7 @@ export default function CameraStage({
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
           if (videoRef.current.videoWidth && videoRef.current.videoHeight) {
-            onResolutionChange(
+            callbacksRef.current.onResolutionChange(
               `${videoRef.current.videoWidth}×${videoRef.current.videoHeight}`
             );
           }
@@ -286,8 +305,8 @@ export default function CameraStage({
         loopActiveRef.current = true;
         runDetectionLoop();
       } catch (err) {
-        onCameraError(mapCameraError(err));
-        onStopDetection();
+        callbacksRef.current.onCameraError(mapCameraError(err));
+        callbacksRef.current.onStopDetection();
       }
     }
 
@@ -296,15 +315,7 @@ export default function CameraStage({
       cancelled = true;
       stopStream();
     };
-  }, [
-    isDetecting,
-    mode,
-    onCameraError,
-    onResolutionChange,
-    onStopDetection,
-    runDetectionLoop,
-    stopStream,
-  ]);
+  }, [isDetecting, mode, runDetectionLoop, stopStream]);
 
   useEffect(() => {
     if (mode === "webcam" && isDetecting) {
@@ -455,16 +466,13 @@ export default function CameraStage({
         </div>
       )}
 
-      {hasRunDetection && detections.length === 0 && !cameraError && (
-        <div className="alert-banner info" role="status">
-          <div>
-            <strong>No confident object detected</strong> above{" "}
-            {Math.round(confidence * 100)}% confidence.
-          </div>
-        </div>
-      )}
-
       <div className="viewport-wrapper">
+        {hasRunDetection && detections.length === 0 && !cameraError && (
+          <div className="no-detection-pill" role="status">
+            No confident object detected (&ge; {Math.round(confidence * 100)}%)
+          </div>
+        )}
+
         {mode === "webcam" ? (
           <>
             <video ref={videoRef} className="viewport-video" muted playsInline />
@@ -473,7 +481,7 @@ export default function CameraStage({
             {isDetecting && (
               <div className="live-badge">
                 <span className="status-dot pulse" />
-                <span>LIVE YOLO-WORLD DETECTION</span>
+                <span>LIVE {(modelName || "YOLO").toUpperCase()}</span>
               </div>
             )}
 
