@@ -203,8 +203,8 @@ export default function CameraStage({
         captureCanvasRef.current = document.createElement("canvas");
       }
       const captureCanvas = captureCanvasRef.current;
-      // Keep network/decode frame compact (max 640px wide) for CPU efficiency
-      const maxCaptureWidth = Math.max(480, Math.min(640, imgszRef.current + 160));
+      // Preserve crisp edges on small handheld items (phone, glasses, comb)
+      const maxCaptureWidth = Math.max(640, Math.min(800, imgszRef.current + 240));
       const ratio = Math.min(1, maxCaptureWidth / video.videoWidth);
       captureCanvas.width = Math.round(video.videoWidth * ratio);
       captureCanvas.height = Math.round(video.videoHeight * ratio);
@@ -214,7 +214,7 @@ export default function CameraStage({
       ctx.drawImage(video, 0, 0, captureCanvas.width, captureCanvas.height);
 
       const blob = await new Promise((resolve) =>
-        captureCanvas.toBlob(resolve, "image/jpeg", 0.75)
+        captureCanvas.toBlob(resolve, "image/jpeg", 0.88)
       );
 
       if (blob && loopActiveRef.current) {
