@@ -46,19 +46,19 @@ export default function ClassSelectorPanel({
 
   const handleDeskPreset = () => {
     const desk = [
-      ...(categories.People || ["person"]),
-      ...(categories.Stationery || []),
-      ...(categories.Electronics || []),
+      "person",
       "bottle",
       "cup",
+      "glasses",
+      "phone",
+      "laptop",
       "book",
+      "comb",
+      "pen",
       "keys",
-      "backpack",
-      "toothbrush",
     ];
-    const unique = Array.from(new Set(desk));
-    setSelected(unique);
-    onApplyClasses(unique);
+    setSelected(desk);
+    onApplyClasses(desk);
   };
 
   const handleAddCustom = (e) => {

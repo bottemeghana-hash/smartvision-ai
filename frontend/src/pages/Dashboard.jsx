@@ -108,7 +108,25 @@ export default function Dashboard() {
       try {
         const nextHealth = await switchModel(modelName);
         setHealth(nextHealth);
-        await loadClasses();
+        if (modelName === "yolov8s-worldv2.pt") {
+          setConfidence(0.25);
+          const focused = await updateActiveClasses([
+            "person",
+            "bottle",
+            "cup",
+            "glasses",
+            "phone",
+            "laptop",
+            "book",
+            "comb",
+            "pen",
+            "keys",
+          ]);
+          setActiveClasses(focused.active_classes || []);
+        } else {
+          setConfidence(0.4);
+          await loadClasses();
+        }
       } catch (err) {
         setCameraError(err.message || "Failed to switch model.");
       } finally {
