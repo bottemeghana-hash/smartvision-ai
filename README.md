@@ -9,11 +9,11 @@ An end-to-end AI computer vision web application for **real-time object detectio
 - **Live Webcam Object Detection:** Streams webcam frames (`5–10 FPS` configurable pacing) via `getUserMedia()` with synchronized `<canvas>` bounding-box overlays, class labels, and confidence percentages.
 - **Start & Stop Camera Controls:** Clean camera startup with permission/hardware error handling (`NotAllowedError`, `NotFoundError`, `NotReadableError`) and full resource cleanup on stop.
 - **1-Click Model Switcher:**
-  - **YOLOv8n (`yolov8n.pt`):** Fast, low-hallucination detection across 80 COCO classes (`person`, `cell phone`, `laptop`, `bottle`, `cup`, `book`, `chair`, etc.).
-  - **YOLO-World (`yolov8s-worldv2.pt`):** Open-vocabulary detection via CLIP text prompts with **43 configurable everyday classes** (plus custom class input in the UI).
-- **Hybrid Detection Pipeline & Duplicate Suppression:** Supports running a custom-trained 4-class YOLO model (`pen`, `pencil`, `keys`, `calculator`) alongside YOLO-World with IoU-based conflict resolution (`merge_hybrid_detections()`).
+  - **YOLOv8n (`yolov8n.pt`) + Desk Filter:** Fast detection across 80 COCO classes (`person`, `cell phone`, `laptop`, `bottle`, `cup`, `book`, `chair`, etc.) with an optional live **Desk Filter** toggle to suppress out-of-context classes (`refrigerator`, `toothbrush`, vehicles, wildlife) during webcam sessions.
+  - **YOLO-World (`yolov8s-worldv2.pt`):** Open-vocabulary detection via CLIP text prompts with **42 configurable everyday classes** (auto-tuning to a focused 10-class preset at `25%` confidence when switched on, plus custom prompt input in the UI).
+- **Hybrid Detection Pipeline & Duplicate Suppression:** Supports running a custom-trained 6-class YOLO model (`pen`, `pencil`, `keys`, `calculator`, `comb`, `glasses`) alongside general YOLO with IoU-based conflict resolution (`merge_hybrid_detections()`).
 - **Image Upload & Annotation:** Upload any photo (`POST /detect-image`) to inspect server-rendered bounding boxes, object counts, and latency metrics.
-- **Optional Gemini AI Image Explanation:** Click **AI Image Explanation** on uploaded images (`POST /explain-image`) to get a natural-language scene summary powered by Google Gemini—keeping live webcam frames 100% local.
+- **Optional Gemini AI Identification & Explanation:** Click **Identify Snapshot (Gemini)** during live webcam detection or **AI Image Explanation** on uploaded images (`POST /explain-image`) to get an accurate natural-language identification powered by Google Gemini—keeping live webcam streaming 100% local.
 - **Live Analytics & Debug Telemetry:** Total Objects Detected KPI, Object Categories counter, Detection Results panel, Raw Prediction Debug panel (`Accepted` vs. `Filtered`), Detection History, and backend RAM/CPU telemetry.
 
 ---
@@ -26,7 +26,7 @@ flowchart LR
     U -->|"POST /classes or /model"| API
     API -->|"Inference (torch.inference_mode, CPU)"| DET["ObjectDetector"]
     DET -->|"Open-Vocab / Fast COCO"| YW["YOLOWorld / YOLOv8n"]
-    DET -->|"Optional Specialized 4-Class"| CUST["Custom YOLO (best.pt)"]
+    DET -->|"Optional Specialized 6-Class"| CUST["Custom YOLO (best.pt)"]
     YW --> MERGE["IoU Hybrid Merge & Dedup"]
     CUST --> MERGE
     MERGE -->|"Boxes, Counts, Debug Scores"| API
@@ -52,7 +52,7 @@ smartvision-ai/
 │   └── .env.example
 ├── custom_training/
 │   ├── dataset/
-│   │   ├── data.yaml                # 4-class YOLO dataset config (pen, pencil, keys, calculator)
+│   │   ├── data.yaml                # 6-class YOLO dataset config (pen, pencil, keys, calculator, comb, glasses)
 │   │   ├── images/{train,val,test}/
 │   │   └── labels/{train,val,test}/
 │   ├── prepare_dataset.py           # Dataset validation & 80/10/10 train/val/test splitter
@@ -159,8 +159,8 @@ Open **`http://127.0.0.1:5173/`** in Chrome or Edge.
 | Model | Type | Classes | CPU Latency (`imgsz=416`) | Best Use Case |
 | :--- | :--- | :---: | :---: | :--- |
 | `yolov8n.pt` | Closed-set COCO | 80 | ~40–90 ms | Fast, low-false-positive webcam detection (`person`, `cell phone`, `laptop`, `bottle`, `cup`) |
-| `yolov8s-worldv2.pt` | Open-vocabulary (CLIP) | 43 configurable | `91.3 ms` avg (`10.96 FPS` max) | Custom everyday text prompts selectable live in the dashboard |
-| `models/best.pt` *(optional)* | Custom fine-tuned YOLO | 4 (`pen`, `pencil`, `keys`, `calculator`) | ~40–80 ms | Hybrid merge alongside YOLO-World via [Google Colab Notebook](custom_training/SmartVision_Custom_Training_Colab.ipynb) |
+| `yolov8s-worldv2.pt` | Open-vocabulary (CLIP) | 42 configurable | `~87–228 ms` (10 focused) | Custom everyday text prompts (`glasses`, `comb`, `bottle`, etc.) selectable live in the dashboard |
+| `models/best.pt` *(optional)* | Custom fine-tuned YOLO | 6 (`pen`, `pencil`, `keys`, `calculator`, `comb`, `glasses`) | ~40–80 ms | Hybrid merge alongside YOLO via [Google Colab Notebook](custom_training/SmartVision_Custom_Training_Colab.ipynb) |
 
 - **8 GB Laptop Optimization:** Uses `torch.inference_mode()`, `gc.collect()` after CLIP text encoding (`~572–576 MB` steady-state RSS RAM), `imgsz=416` default, and `5–10 FPS` (`8 FPS` default) webcam frame pacing.
 
@@ -178,7 +178,7 @@ Open **`http://127.0.0.1:5173/`** in Chrome or Edge.
 
 ## Future Improvements
 
-- Train and deploy the custom 4-class `best.pt` weights (`pen`, `pencil`, `keys`, `calculator`) via `custom_training/SmartVision_Custom_Training_Colab.ipynb` to activate full Hybrid Mode.
+- Train and deploy the custom 6-class `best.pt` weights (`pen`, `pencil`, `keys`, `calculator`, `comb`, `glasses`) via `custom_training/SmartVision_Custom_Training_Colab.ipynb` to activate full Hybrid Mode.
 - Export models to **ONNX Runtime** / **OpenVINO** for even faster Intel/AMD CPU inference.
 - Persist detection history in **SQLite** or **PostgreSQL** instead of in-memory storage.
 - Add WebSocket streaming for sub-frame overhead reduction during high-FPS detection.
