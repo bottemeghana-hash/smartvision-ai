@@ -1,0 +1,9 @@
+.venv
+.env
+.ultralytics
+__pycache__
+*.pyc
+*.pyo
+*.pt
+weights
+.backups
