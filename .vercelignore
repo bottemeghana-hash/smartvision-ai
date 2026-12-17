@@ -1,0 +1,13 @@
+backend/
+custom_training/
+test_outputs/
+docs/
+.backups/
+.venv/
+*.pt
+*.log
+.env
+.env.*
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

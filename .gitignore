@@ -43,5 +43,6 @@ npm-debug.log*
 # IDE & OS files
 .vscode/
 .idea/
+.vercel/
 .DS_Store
 Thumbs.db
