@@ -1,0 +1,11 @@
+.venv/
+.env
+.env.*
+.ultralytics/
+__pycache__/
+*.pyc
+*.pyo
+*.pt
+weights/
+.backups/
+.vercel/

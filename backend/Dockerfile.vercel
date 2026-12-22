@@ -1,0 +1,36 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    YOLO_CONFIG_DIR=/tmp/.ultralytics \
+    TORCH_HOME=/tmp/.torch \
+    PORT=80
+
+WORKDIR /app
+
+# OpenCV system libraries + git for CLIP install
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    libgl1 \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install CPU-only PyTorch first to stay slim for container limits
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY models ./models
+
+# Bake yolov8n.pt (6.2 MB) into the image so cold starts avoid downloading weights
+RUN python -c "import os; os.environ['YOLO_CONFIG_DIR']='/tmp/.ultralytics'; from ultralytics import YOLO; YOLO('/app/yolov8n.pt')" && \
+    chmod -R 777 /app /tmp/.ultralytics
+
+EXPOSE 80
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-80}"]
