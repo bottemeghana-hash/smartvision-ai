@@ -15,32 +15,40 @@ async function parseJsonOrThrow(response) {
   return payload;
 }
 
-export async function checkHealth() {
-  const response = await fetch(`${API_BASE_URL}/health`);
+async function requestJson(path, options) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, options);
+  } catch {
+    throw new Error(
+      `Cannot reach backend at ${API_BASE_URL}. Start the local FastAPI backend on port 8000, or connect a hosted backend via VITE_API_URL.`
+    );
+  }
   return parseJsonOrThrow(response);
 }
 
+export async function checkHealth() {
+  return requestJson("/health");
+}
+
 export async function switchModel(modelName) {
-  const response = await fetch(`${API_BASE_URL}/model`, {
+  return requestJson("/model", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model_name: modelName }),
   });
-  return parseJsonOrThrow(response);
 }
 
 export async function fetchClassesConfig() {
-  const response = await fetch(`${API_BASE_URL}/classes`);
-  return parseJsonOrThrow(response);
+  return requestJson("/classes");
 }
 
 export async function updateActiveClasses(classes) {
-  const response = await fetch(`${API_BASE_URL}/classes`, {
+  return requestJson("/classes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ classes }),
   });
-  return parseJsonOrThrow(response);
 }
 
 export async function detectWebcamFrame(
@@ -58,11 +66,10 @@ export async function detectWebcamFrame(
     desk_mode: String(deskMode),
   });
 
-  const response = await fetch(`${API_BASE_URL}/detect?${params.toString()}`, {
+  return requestJson(`/detect?${params.toString()}`, {
     method: "POST",
     body: formData,
   });
-  return parseJsonOrThrow(response);
 }
 
 export async function detectUploadedImage(
@@ -77,23 +84,20 @@ export async function detectUploadedImage(
     imgsz: String(imgsz),
   });
 
-  const response = await fetch(`${API_BASE_URL}/detect-image?${params.toString()}`, {
+  return requestJson(`/detect-image?${params.toString()}`, {
     method: "POST",
     body: formData,
   });
-  return parseJsonOrThrow(response);
 }
 
 export async function fetchDetectionHistory(limit = 20) {
-  const response = await fetch(`${API_BASE_URL}/detection-history?limit=${limit}`);
-  return parseJsonOrThrow(response);
+  return requestJson(`/detection-history?limit=${limit}`);
 }
 
 export async function clearDetectionHistory() {
-  const response = await fetch(`${API_BASE_URL}/detection-history`, {
+  return requestJson("/detection-history", {
     method: "DELETE",
   });
-  return parseJsonOrThrow(response);
 }
 
 export async function explainUploadedImage(file, counts = {}) {
@@ -101,9 +105,8 @@ export async function explainUploadedImage(file, counts = {}) {
   formData.append("file", file, file.name || "upload.jpg");
   formData.append("counts_json", JSON.stringify(counts));
 
-  const response = await fetch(`${API_BASE_URL}/explain-image`, {
+  return requestJson("/explain-image", {
     method: "POST",
     body: formData,
   });
-  return parseJsonOrThrow(response);
 }
